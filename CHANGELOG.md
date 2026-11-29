@@ -4,6 +4,14 @@ Versioning: **major** = changes to the workflow, identifier scheme or DPP interf
 
 ## [Unreleased]
 
+## [0.3.0] - in development
+
+### Added
+- `scripts/scaffold` to create a project documentation set by profile, with optional guides and a clean-start mode.
+- `scripts/export-pdf` to combine the framework into one PDF with a cover, table of contents and rendered Mermaid diagrams.
+- Generated `exports/sdf.pdf`.
+- A rulesets note in the GitHub guide.
+
 ## [0.2.0] - in development
 
 ### Added

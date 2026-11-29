@@ -46,7 +46,7 @@ Reviewer notes
 
 ## Protecting the main branch
 
-Settings to consider: require pull requests, require the checks from the baseline to pass, require at least one approval (team profile), and do not allow bypassing for administrators unless the project records an exception. A solo maintainer cannot approve their own pull request under a required-review rule; if that is the case, rely on required checks and the solo self-review in the [merge-ready checklist](../checklists/merge-ready.md), and record that choice in the Baseline Setup Record.
+Settings to consider: require pull requests, require the checks from the baseline to pass, require at least one approval (team profile), and do not allow bypassing for administrators unless the project records an exception. GitHub also provides **rulesets** as a more flexible alternative to branch protection rules; both can be used together and their rules are layered. See the [GitHub rulesets documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets). A solo maintainer cannot approve their own pull request under a required-review rule; if that is the case, rely on required checks and the solo self-review in the [merge-ready checklist](../checklists/merge-ready.md), and record that choice in the Baseline Setup Record.
 
 ## Keeping the link to DPP
 
