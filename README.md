@@ -2,7 +2,7 @@
 
 **Implement · Integrate · Review · Build.** A practical, technology-agnostic framework that turns approved product planning into implemented, reviewed and buildable software, and hands it to quality engineering with evidence.
 
-> **Status:** version 0.2.0 (in development). Documentation, templates, standards and checklists are available; a worked example and a validation script are included. See the [changelog](CHANGELOG.md).
+> **Status:** version 0.3.0 (in development). Documentation, templates, standards and checklists are available; a worked example, a scaffold script, PDF export and a validation script are included. See the [changelog](CHANGELOG.md).
 
 ## Where SDF fits
 
@@ -67,8 +67,10 @@ templates/    eight templates, one per workflow output
 checklists/   intake, merge-ready, build-ready, QE handoff
 guides/       technology-specific guides (optional)
 examples/     SlotWise from DPP through SDF to QE handoff
-scripts/      sdf-check validation, standard library only
+scripts/      scaffold, PDF export and sdf-check validation, standard library only
 ```
+
+Generate a project set with `scripts/scaffold --profile team --out ../my-project/sdf-docs`. Add `--guides github` for the optional GitHub guide, or `--strip-guidance --strip-examples` for an empty starting set. Run `scripts/export-pdf` for one combined PDF; a generated [SDF PDF](exports/sdf.pdf) is included in this repository.
 
 ## Principles in brief
 

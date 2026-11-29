@@ -18,6 +18,10 @@ jobs:
           python-version: "3.x"
       - name: Validate SDF
         run: python3 scripts/sdf-check
+      - name: Scaffold smoke test
+        run: |
+          python3 scripts/scaffold --profile team --out "$RUNNER_TEMP/sdf-project" --strip-guidance --strip-examples
+          python3 scripts/sdf-check --project "$RUNNER_TEMP/sdf-project"
       - name: Validate against the DPP example
         run: |
           git clone --depth 1 https://github.com/RakhaYandra/dpp.git "$RUNNER_TEMP/dpp"

@@ -1,6 +1,26 @@
 # Scripts
 
-One script validates this repository. It is optional: SDF works without it, and it never changes files.
+Three Python standard library scripts: one creates a project documentation set, one exports a PDF, and one validates documents. All are optional.
+
+## `scaffold`
+
+| | |
+|---|---|
+| **Purpose** | Create a project documentation folder from the SDF templates, checklists and standards |
+| **Run** | `scripts/scaffold --profile team --out ../my-project/sdf-docs` |
+| **Profiles** | `solo` skips the separate readiness review and QE handoff. `team` and `enterprise` include all eight templates, all checklists and all standards |
+| **Guides** | `--guides github` adds the optional GitHub guide |
+| **Clean start** | `--strip-guidance --strip-examples` removes About blocks and example rows so `sdf-check --project` reports zero errors on the empty set |
+| **Links** | Links to framework documents that are not copied are rewritten to the SDF repository |
+
+## `export-pdf`
+
+| | |
+|---|---|
+| **Purpose** | Combine the framework documents into one PDF with a cover and table of contents |
+| **Run** | `scripts/export-pdf --out exports/sdf.pdf` from the repository root |
+| **Dependencies** | Pandoc and headless Chromium. Mermaid is loaded from a CDN at generation time |
+| **Output** | A4 PDF, one section per document, internal links and rendered diagrams |
 
 ## `sdf-check`
 
