@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Validate the SDF repository: metadata, links and anchors, template sections,
+standard levels, document map coverage, SDF identifiers and (optionally) DPP identifiers.
+
+Python standard library only.
+Run from anywhere:
+  scripts/sdf-check [--dpp PATH] [--strict]            check this repository
+  scripts/sdf-check --project PATH [--dpp PATH]        check a project's SDF documents
+"""
+import argparse, glob, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOC_DIRS = ["docs", "standards", "templates", "checklists", "guides", "examples"]
+STATUSES = {"experimental", "draft", "stable", "deprecated"}
+TYPES = {"doc": "docs", "standard": "standards", "template": "templates", "checklist": "checklists", "guide": "guides", "example": "examples"}
+ABOUT_ROWS = ["Purpose", "When to use", "Owner", "Required inputs", "Expected outputs", "Related documents"]
+DPP_PREFIXES = "FR|US|NFR|API|ADR|BR|SR|EVT|MON|UF|S|DEC|RISK|DEP|Q|TS|PER|GOAL|MET|ASM|CON"
+FM_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+LINK_RE = re.compile(r"(?<!\!)\[[^\]]*\]\(([^)\s]+)\)")
+FENCE_RE = re.compile(r"^```.*?^```", re.S | re.M)
+
+
+class Report:
+    def __init__(self):
+        self.errors, self.warnings = [], []
+
+    def error(self, where, msg):
+        self.errors.append((where, msg))
+
+    def warn(self, where, msg):
+        self.warnings.append((where, msg))
+
+    def finish(self, strict):
+        for w, m in self.errors:
+            print(f"ERROR   {w}: {m}")
+        for w, m in self.warnings:
+            print(f"warning {w}: {m}")
+        n = len(self.errors) + (len(self.warnings) if strict else 0)
+        print(f"sdf-check: {len(self.errors)} error(s), {len(self.warnings)} warning(s)")
+        return 1 if n else 0
+
+
+def read(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def frontmatter(text):
+    m = FM_RE.match(text)
+    if not m:
+        return None
+    fm = {}
+    for line in m.group(1).split("\n"):
+        if ":" in line:
+            k, v = line.split(":", 1)
+            fm[k.strip()] = v.strip()
+    return fm
+
+
+def md_files():
+    out = []
+    for d in DOC_DIRS:
+        out += sorted(glob.glob(os.path.join(ROOT, d, "**", "*.md"), recursive=True))
+    return out
+
+
+def rel(p):
+    return os.path.relpath(p, ROOT)
+
+
+def slug(h):
+    h = re.sub(r"[`*_]", "", h.strip().lower())
+    h = re.sub(r"[^a-z0-9 \-]", "", h)
+    return h.replace(" ", "-")
+
+
+def anchors(text):
+    text = FENCE_RE.sub("", text)
+    return {slug(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.*)$", text, re.M)}
+
+
+def check_metadata(r, files):
+    ids = {}
+    for p in files:
+        t = read(p)
+        fm = frontmatter(t)
+        if fm is None:
+            if os.path.basename(p) != "README.md":
+                r.error(rel(p), "missing frontmatter")
+            continue
+        for k in ("id", "title", "type", "status", "version"):
+            if k not in fm:
+                r.error(rel(p), f"missing frontmatter field '{k}'")
+        if fm.get("status") and fm["status"] not in STATUSES:
+            r.error(rel(p), f"invalid status '{fm['status']}'")
+        if fm.get("version") and not re.fullmatch(r"\d+\.\d+\.\d+", fm["version"]):
+            r.error(rel(p), "version is not major.minor.patch")
+        if fm.get("type") in TYPES and TYPES[fm["type"]] not in rel(p).split(os.sep)[0:1]:
+            r.error(rel(p), f"type '{fm['type']}' does not match its folder")
+        if fm.get("id"):
+            if fm["id"] in ids:
+                r.error(rel(p), f"duplicate id {fm['id']} (also {ids[fm['id']]})")
+            ids[fm["id"]] = rel(p)
+
+
+def check_links(r, files):
+    cache = {}
+    for p in files + [os.path.join(ROOT, f) for f in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md")]:
+        if not os.path.exists(p):
+            continue
+        text = FENCE_RE.sub("", read(p))
+        for m in LINK_RE.finditer(text):
+            url = m.group(1)
+            if re.match(r"[a-z]+://|mailto:", url):
+                continue
+            path, _, frag = url.partition("#")
+            target = os.path.normpath(os.path.join(os.path.dirname(p), path)) if path else p
+            if not os.path.exists(target):
+                r.error(rel(p), f"broken link {url}")
+                continue
+            if frag and target.endswith(".md"):
+                if target not in cache:
+                    cache[target] = anchors(read(target))
+                if frag not in cache[target]:
+                    r.error(rel(p), f"broken anchor {url}")
+
+
+def check_templates(r, files):
+    for p in files:
+        fm = frontmatter(read(p)) or {}
+        t = read(p)
+        if fm.get("type") == "template":
+            for row in ABOUT_ROWS:
+                if f"| **{row}** |" not in t:
+                    r.error(rel(p), f"About table lacks '{row}'")
+        if fm.get("type") in ("template", "example") and "## Completion Criteria" not in t:
+            r.error(rel(p), "no '## Completion Criteria' section")
+
+
+def check_standards(r, files):
+    for p in files:
+        fm = frontmatter(read(p)) or {}
+        if fm.get("type") != "standard":
+            continue
+        for line in read(p).split("\n"):
+            if re.match(r"^\| \d+ \|", line) and not re.search(r"\|\s*(Core|Recommended)\s*\|\s*$", line):
+                r.error(rel(p), f"rule without level (Core/Recommended): {line[:60]}")
+
+
+def check_map(r, files):
+    mp = os.path.join(ROOT, "docs", "05-document-map.md")
+    t = read(mp)
+    for p in files:
+        if p == mp or "/examples/" in p:
+            continue
+        name = os.path.relpath(p, os.path.dirname(mp))
+        if name not in t:
+            r.error("docs/05-document-map.md", f"does not list {rel(p)}")
+
+
+def check_ids(r, ex):
+    text = "\n".join(read(p) for p in ex)
+    plan = next((read(p) for p in ex if p.endswith("implementation-plan.md")), "")
+    log = next((read(p) for p in ex if p.endswith("query-log.md")), "")
+    build = next((read(p) for p in ex if p.endswith("build-record.md")), "")
+    for prefix, src, name in (("WI", plan, "Implementation Plan"), ("EQ", log, "Query Log")):
+        defs = re.findall(rf"^\| ({prefix}-\d+) ", src, re.M)
+        if len(defs) != len(set(defs)):
+            r.error(name, f"duplicate {prefix} definition")
+        for i in sorted(set(re.findall(rf"\b{prefix}-\d+\b", text)) - set(defs)):
+            r.error("examples", f"{i} is referenced but not defined in the {name}")
+    bdefs = set(re.findall(r"\| ID \| (BLD-\d+) \|", build))
+    for i in sorted(set(re.findall(r"\bBLD-\d+\b", text)) - bdefs):
+        r.error("examples", f"{i} is referenced but not defined in a Build Record")
+    # every Feature work item must cite an FR or US; every non-Enabling item cites some DPP id
+    for m in re.finditer(r"^\| (WI-\d+) \| [^|]* \| (\w+) \| ([^|]*) \|", plan, re.M):
+        wid, typ, impl = m.groups()
+        if typ == "Feature" and not re.search(r"\b(FR|US)-\d+", impl):
+            r.error("Implementation Plan", f"{wid} is a Feature but cites no FR or US")
+        if typ != "Enabling" and not re.search(r"\b[A-Z]{2,4}-\d+", impl):
+            r.error("Implementation Plan", f"{wid} cites no DPP identifier")
+    # coverage: every AC in the coverage table is implemented by a defined work item
+    cov = plan.split("## 2. Coverage Check")[-1].split("## 3.")[0]
+    plan_acs = set()
+    for m in re.finditer(r"^\| (AC-[\d.]+) \| ([^|]*) \|", cov, re.M):
+        plan_acs.add(m.group(1))
+        if not re.search(r"\bWI-\d+", m.group(2)):
+            r.error("Implementation Plan", f"{m.group(1)} has no work item")
+    handoff = next((read(p) for p in ex if p.endswith("qe-handoff-package.md")), "")
+    if handoff:
+        scope = handoff.split("## 2. Scope and Status")[-1].split("## 3.")[0]
+        hacs = set(re.findall(r"^\| (AC-[\d.]+) \|", scope, re.M))
+        for ac in sorted(plan_acs - hacs):
+            r.error("QE Handoff Package", f"{ac} is in the Implementation Plan coverage but not in the handoff scope")
+        wis = set(re.findall(r"\bWI-\d+", plan))
+        for w in sorted(set(re.findall(r"\bWI-\d+", scope)) - wis):
+            r.error("QE Handoff Package", f"{w} is not in the Implementation Plan")
+
+
+def check_dpp(r, ex, dpp, ac_level="error"):
+    corpus = "".join(read(p) for p in glob.glob(os.path.join(dpp, "**", "*.md"), recursive=True))
+    known = set(re.findall(rf"\b(?:{DPP_PREFIXES})-\d+\b|\bAC-\d+\.\d+\b", corpus))
+    pat = rf"\b(?:{DPP_PREFIXES})-\d+\b|\bAC-\d+\.\d+\b"
+    for p in ex:
+        for i in sorted(set(re.findall(pat, read(p))) - known):
+            if i.startswith("DEC-"):
+                continue  # decisions may postdate the pinned DPP version
+            r.warn(rel(p) if p.startswith(ROOT) else p, f"{i} is not found in the DPP folder")
+    stories = os.path.join(dpp, "03-requirements", "user-stories.md")
+    plan = next((read(p) for p in ex if p.endswith("implementation-plan.md")), "")
+    if os.path.exists(stories):
+        for ac in sorted(set(re.findall(r"^\| (AC-\d+\.\d+) ", read(stories), re.M))):
+            if ac not in plan:
+                msg = f"DPP {ac} is not covered by a work item"
+                (r.error if ac_level == "error" else r.warn)("Implementation Plan", msg)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dpp", help="path to the DPP project documents folder, to check cited DPP identifiers and acceptance-criteria coverage")
+    ap.add_argument("--project", help="check a project's SDF documents (Implementation Plan, Engineering Query Log, Build Record, QE Handoff Package) instead of this repository")
+    ap.add_argument("--strict", action="store_true", help="treat warnings as errors")
+    a = ap.parse_args()
+    r = Report()
+    if a.project:
+        names = ("implementation-plan.md", "query-log.md", "build-record.md", "qe-handoff-package.md")
+        ex = sorted(p for p in glob.glob(os.path.join(a.project, "**", "*.md"), recursive=True) if p.endswith(names))
+        if not any(p.endswith("implementation-plan.md") for p in ex):
+            sys.exit("sdf-check: no implementation-plan.md found in " + a.project)
+        check_ids(r, ex)
+        if a.dpp:
+            check_dpp(r, ex, a.dpp, ac_level="warn")
+        print(f"sdf-check: project mode, {len(ex)} documents checked")
+        sys.exit(r.finish(a.strict))
+    files = md_files()
+    check_metadata(r, files)
+    check_links(r, files)
+    check_templates(r, files)
+    check_standards(r, files)
+    check_map(r, files)
+    ex = [p for p in files if "/examples/" in p]
+    check_ids(r, ex)
+    if a.dpp:
+        check_dpp(r, ex, a.dpp)
+    print(f"sdf-check: {len(files)} documents checked")
+    sys.exit(r.finish(a.strict))
+
+
+main()

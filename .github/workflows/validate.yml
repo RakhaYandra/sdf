@@ -1,0 +1,25 @@
+name: Validate framework
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate SDF
+        run: python3 scripts/sdf-check
+      - name: Validate against the DPP example
+        run: |
+          git clone --depth 1 https://github.com/RakhaYandra/dpp.git "$RUNNER_TEMP/dpp"
+          python3 scripts/sdf-check --dpp "$RUNNER_TEMP/dpp/examples/slotwise"
+          python3 scripts/sdf-check --project examples/slotwise --dpp "$RUNNER_TEMP/dpp/examples/slotwise"
