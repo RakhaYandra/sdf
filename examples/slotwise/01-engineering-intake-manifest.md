@@ -41,7 +41,7 @@ dpp_inputs: [prd, planning-readiness-review]
 | Data Model | approved | 1.0.0 | Required | Yes | |
 | API Specification | approved | 1.0.0 | Required | Yes | API-001 to API-006 |
 | UI Design, Design System, Accessibility | approved | 1.0.0 | Required (UI) | Yes | S-01 to S-04, UF-01 to UF-03 |
-| Security Requirements | proposed items | 1.0.0 | Required | Yes | SR-001 to SR-008 |
+| Security Requirements | proposed items | 1.0.0 | Required | Yes | SR-001 to SR-008; SR-001 and SR-002 depend on ADR-0005 (EQ-002) |
 | Event Tracking Plan, Observability Strategy | approved | 1.0.0 | Required | Yes | EVT-001 to EVT-003; MON-001 to MON-005 |
 | Component Design | not-applicable | | Optional | No | Architecture overview is sufficient (DPP manifest) |
 
@@ -59,3 +59,4 @@ dpp_inputs: [prd, planning-readiness-review]
 - [x] Scope is listed as DPP IDs, with deferred items named.
 - [x] Every needed document is registered with its status and version.
 - [x] Every gap has an `EQ-`, an owner and a due date.
+- [x] Every consumed document that is not `approved` has an `EQ-` or a recorded condition.

@@ -91,7 +91,9 @@ Engineering may begin on a release scope when all are true. The result is record
 8. Working Agreements define a Definition of Ready and Done.
 9. The DPP version is pinned in the Intake Manifest.
 
-Outcomes: **go**; **go with conditions** (named gaps, owners, dates, only for items not on the critical path of the first work items); **no-go**. Missing items are raised as `EQ-`.
+The decision may never be wider than the DPP Planning Readiness Review: where DPP decided a conditional go for part of the scope, or lists blocking items, engineering starts only that part until DPP records a new decision. Each consumed DPP document that is not `approved` needs an `EQ-` or a recorded condition.
+
+Outcomes: **go**; **go with conditions** (named gaps, owners, dates; the work allowed to start is named, and the rest waits); **no-go**. Missing items are raised as `EQ-`.
 
 ## 5. Traceability Rules
 

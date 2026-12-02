@@ -22,6 +22,41 @@ def read(path):
         return fh.read()
 
 
+def sdf_version(framework_root):
+    try:
+        for line in read(os.path.join(framework_root, "CHANGELOG.md")).splitlines():
+            m = re.match(r"^## \[(\d+\.\d+\.\d+)\]", line)
+            if m:
+                return m.group(1)
+    except OSError:
+        pass
+    return "unknown"
+
+
+def project_frontmatter(text, version):
+    m = re.match(r"\A---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return text
+    lines = []
+    for line in m.group(1).split("\n"):
+        if line.startswith("type:"):
+            lines.append("type: project-document")
+            lines.append("framework_type: " + line.split(":", 1)[1].strip())
+        elif line.startswith("id:"):
+            lines.append("framework_id: " + line.split(":", 1)[1].strip())
+            lines.append(line)
+        else:
+            lines.append(line)
+    lines.append("sdf_version: " + version)
+    return "---\n" + "\n".join(lines) + "\n---\n" + text[m.end():]
+
+
+def fill_baseline(text, repo_url, version):
+    text = text.replace("| SDF repository | [URL] |", "| SDF repository | " + repo_url + " |")
+    return text.replace("| SDF version or commit adopted | [e.g. 0.3.0 or commit hash] |",
+                        "| SDF version or commit adopted | " + version + " |")
+
+
 def strip_guidance(text):
     return ABOUT_RE.sub("", text)
 
@@ -91,11 +126,15 @@ def main():
     guides = [x.strip() for x in args.guides.split(",") if x.strip()]
     chosen = select_documents(args.profile, guides, framework_root)
     included = {os.path.basename(rel) for rel in chosen}
+    version = sdf_version(framework_root)
+    repo_url = args.framework_url.split("/blob/")[0].rstrip("/")
     os.makedirs(args.out, exist_ok=True)
 
     for rel in chosen:
         text = read(os.path.join(framework_root, rel))
         text = rewrite_links(text, included, args.framework_url)
+        text = project_frontmatter(text, version)
+        text = fill_baseline(text, repo_url, version)
         if args.strip_guidance:
             text = strip_guidance(text)
         if args.strip_examples:

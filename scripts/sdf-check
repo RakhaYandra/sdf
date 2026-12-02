@@ -68,6 +68,10 @@ def rel(p):
     return os.path.relpath(p, ROOT)
 
 
+def where(p):
+    return rel(p) if p.startswith(ROOT + os.sep) else p
+
+
 def slug(h):
     h = re.sub(r"[`*_]", "", h.strip().lower())
     h = re.sub(r"[^a-z0-9 \-]", "", h)
@@ -103,9 +107,11 @@ def check_metadata(r, files):
             ids[fm["id"]] = rel(p)
 
 
-def check_links(r, files):
+def check_links(r, files, extras=None):
     cache = {}
-    for p in files + [os.path.join(ROOT, f) for f in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md")]:
+    if extras is None:
+        extras = [os.path.join(ROOT, f) for f in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md")]
+    for p in files + extras:
         if not os.path.exists(p):
             continue
         text = FENCE_RE.sub("", read(p))
@@ -116,13 +122,31 @@ def check_links(r, files):
             path, _, frag = url.partition("#")
             target = os.path.normpath(os.path.join(os.path.dirname(p), path)) if path else p
             if not os.path.exists(target):
-                r.error(rel(p), f"broken link {url}")
+                r.error(where(p), f"broken link {url}")
                 continue
             if frag and target.endswith(".md"):
                 if target not in cache:
                     cache[target] = anchors(read(target))
                 if frag not in cache[target]:
-                    r.error(rel(p), f"broken anchor {url}")
+                    r.error(where(p), f"broken anchor {url}")
+
+
+def check_intake(r, ex):
+    """Consumed DPP documents that are not approved need an EQ- or a recorded condition."""
+    intake = next((p for p in ex if p.endswith("intake-manifest.md")), None)
+    if not intake:
+        return
+    section = read(intake).split("## 3.")[-1].split("## 4.")[0]
+    for line in section.split("\n"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 6 or cells[0] in ("DPP document", "---") or set(cells[0]) <= set("-"):
+            continue
+        status, needed, notes = cells[1].lower(), cells[3].lower(), cells[5]
+        if status.startswith(("approved", "not-applicable")) and "open" not in status and "proposed" not in status:
+            continue
+        if "optional" in needed or re.search(r"\bEQ-\d+", line):
+            continue
+        r.warn(where(intake), f"'{cells[0]}' is consumed with DPP status '{cells[1]}' but has no EQ- or recorded condition")
 
 
 def check_templates(r, files):
@@ -223,14 +247,21 @@ def main():
     a = ap.parse_args()
     r = Report()
     if a.project:
-        names = ("implementation-plan.md", "query-log.md", "build-record.md", "qe-handoff-package.md")
+        names = ("intake-manifest.md", "implementation-plan.md", "query-log.md", "build-record.md", "qe-handoff-package.md")
         ex = sorted(p for p in glob.glob(os.path.join(a.project, "**", "*.md"), recursive=True) if p.endswith(names))
         if not any(p.endswith("implementation-plan.md") for p in ex):
             sys.exit("sdf-check: no implementation-plan.md found in " + a.project)
         check_ids(r, ex)
+        check_intake(r, ex)
+        pdocs = sorted(glob.glob(os.path.join(a.project, "**", "*.md"), recursive=True))
+        check_links(r, pdocs, extras=[])
+        for p in pdocs:
+            if p.endswith("baseline-setup-record.md") and "SDF version or commit adopted" in read(p):
+                if re.search(r"SDF version or commit adopted \| *(\[|$|\|)", read(p)):
+                    r.warn(where(p), "SDF version or commit adopted is not filled in")
         if a.dpp:
             check_dpp(r, ex, a.dpp, ac_level="warn")
-        print(f"sdf-check: project mode, {len(ex)} documents checked")
+        print(f"sdf-check: project mode, {len(ex)} identifier documents and {len(pdocs)} documents link-checked")
         sys.exit(r.finish(a.strict))
     files = md_files()
     check_metadata(r, files)

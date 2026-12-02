@@ -55,17 +55,18 @@ feeds: [engineering-readiness-review, implementation-plan]
 | API Specification | approved | 1.0.0 | Required (API exists) | Yes | |
 | Component Design | not-applicable | | Optional | No | Reason in DPP manifest |
 
-> **Guidance:** List every document in the [required and optional inputs table](../docs/04-dpp-integration.md#3-required-and-optional-inputs) that applies to your scope. "Needed" follows that table; "Present" is a fact. A needed document that is not present becomes a gap.
+> **Guidance:** List every document in the [required and optional inputs table](../docs/04-dpp-integration.md#3-required-and-optional-inputs) that applies to your scope. "Needed" follows that table; "Present" is a fact. A needed document that is not present becomes a gap. A document that is present but not `approved` also needs an `EQ-` or a recorded condition in *Notes*.
 
 ## 4. Gaps
 
 | Gap | Document | Blocking? | EQ | Owner | Due |
 |---|---|---|---|---|---|
-| | | | EQ-001 | | |
+| | | | | | |
 
 ## Completion Criteria
 
 - [ ] The DPP source is pinned to an immutable reference.
 - [ ] Scope is listed as DPP IDs, with deferred items named.
 - [ ] Every needed document is registered with its status and version.
+- [ ] Every consumed document that is not `approved` has an `EQ-` or a recorded condition.
 - [ ] Every gap has an `EQ-`, an owner and a due date.

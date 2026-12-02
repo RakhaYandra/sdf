@@ -44,11 +44,14 @@ dpp_inputs: [planning-readiness-review]
 | | |
 |---|---|
 | **Outcome** | Go with conditions |
+| **Work that may start** | WI-001 to WI-004 (WI-001 cannot complete until EQ-003 is answered) |
+| **Work that waits, and for what** | WI-005 until EQ-003 (providers); WI-006 until EQ-001 (cutoff rule); WI-007 until EQ-002 (ADR-0005); the remaining items follow their dependencies |
 | **Conditions** | EQ-002 answered before WI-007 starts; EQ-003 answered before WI-001 completes; EQ-001 before WI-006 starts. Work on WI-002 to WI-004 starts now because none depends on a gap. |
 | **Decided by / date** | Engineering Lead · 2026-12-01 |
 
 ## Completion Criteria
 
 - [x] Every criterion has a result and evidence.
-- [x] Each "Not met" has an `EQ-` or is a recorded condition.
+- [x] Each "Partial" or "Not met" has an `EQ-` or is a recorded condition.
+- [x] The decision is not wider than the DPP Planning Readiness Review decision ("proceed with conditions", gaps closed by 2026-12-15).
 - [x] The decision and decider are recorded.

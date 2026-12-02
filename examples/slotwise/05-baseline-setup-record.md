@@ -20,6 +20,11 @@ dpp_inputs: [technology-stack, architecture-overview, working-agreements]
 
 ## 2. Standards Adopted
 
+| SDF source | Value |
+|---|---|
+| SDF repository | https://github.com/RakhaYandra/sdf |
+| SDF version or commit adopted | 0.3.0 |
+
 | Standard | Adopted as is / adapted | Deviations |
 |---|---|---|
 | [Coding conventions](../../standards/coding-conventions.md) | Adopted; public style guide and automatic formatter for the chosen language | None |
@@ -64,3 +69,4 @@ A clean-state build installs from the lock file, compiles, and produces one depl
 - [x] Every section is filled.
 - [x] The verification in section 8 was done by someone else.
 - [x] Checks are mapped to the Definition of Done.
+- [x] The SDF version or commit adopted is recorded.

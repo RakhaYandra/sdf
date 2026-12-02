@@ -37,6 +37,13 @@ feeds: [build-record, change-description]
 
 ## 2. Standards Adopted
 
+| SDF source | Value |
+|---|---|
+| SDF repository | [URL] |
+| SDF version or commit adopted | [e.g. 0.3.0 or commit hash] |
+
+> **Guidance:** Standards and checklists are copied into the project. Record the version you copied so changes to the framework can be compared with your adaptations.
+
 | Standard | Adopted as is / adapted | Deviations |
 |---|---|---|
 | [Coding conventions](../standards/coding-conventions.md) | | |
@@ -81,5 +88,6 @@ Map each check to the DPP Definition of Done it supports.
 ## Completion Criteria
 
 - [ ] Every section is filled or marked not applicable with a reason.
+- [ ] The SDF version or commit adopted is recorded.
 - [ ] The verification in section 8 was done by someone else.
 - [ ] Checks are mapped to the Definition of Done.

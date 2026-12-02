@@ -30,7 +30,7 @@ feeds: [implementation-plan]
 
 Assess each of the [DPP entry criteria](../docs/04-dpp-integration.md#4-entry-criteria-dpp--sdf).
 
-| # | Criterion | Result (Met / Not met / N/A) | Evidence (DPP ID or document) |
+| # | Criterion | Result (Met / Partial / Not met / N/A) | Evidence (DPP ID or document) |
 |---|---|---|---|
 | 1 | DPP Planning Readiness Review concluded for the scope | | |
 | 2 | Every Must FR has stories; every story has AC | | |
@@ -59,11 +59,16 @@ Assess each of the [DPP entry criteria](../docs/04-dpp-integration.md#4-entry-cr
 | | |
 |---|---|
 | **Outcome** | Go / Go with conditions / No-go |
+| **Work that may start** (work items, or "all") | |
+| **Work that waits, and for what** (DPP review, `EQ-` answer) | |
 | **Conditions** (each needs an owner and date; only for gaps that are not on the critical path of the first work items) | |
 | **Decided by / date** | |
+
+> **Guidance:** *Partial* means a gap exists, has an `EQ-`, and does not block the work named under "Work that may start". The decision may never be wider than the DPP Planning Readiness Review: if DPP decided "conditional go" for part of the scope, or lists blocking items, engineering starts only that part. An engineering assessment that an item "does not really block" is an `EQ-` to the DPP owners, not a local decision.
 
 ## Completion Criteria
 
 - [ ] Every criterion has a result and evidence.
-- [ ] Each "Not met" has an `EQ-` or is a recorded condition.
+- [ ] Each "Partial" or "Not met" has an `EQ-` or is a recorded condition.
+- [ ] The decision is not wider than the DPP Planning Readiness Review decision.
 - [ ] The decision and decider are recorded.
