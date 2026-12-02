@@ -29,7 +29,7 @@ Three Python standard library scripts: one creates a project documentation set, 
 | **Purpose** | Catch broken references and incomplete documents before they reach a user |
 | **Run** | `python3 scripts/sdf-check` from the repository root (or any directory) |
 | **With DPP** | `python3 scripts/sdf-check --dpp PATH` where `PATH` is a DPP project documents folder (for example the DPP `examples/slotwise`). Adds checks that every cited DPP identifier exists and every acceptance criterion in the DPP user stories has a work item |
-| **Project mode** | `python3 scripts/sdf-check --project PATH [--dpp PATH]` checks a real project's Implementation Plan, Engineering Query Log, Build Record and QE Handoff Package (found by file name under `PATH`). With `--dpp`, acceptance criteria not covered by any work item are reported as warnings, because a project may scope a release to part of DPP |
+| **Project mode** | `python3 scripts/sdf-check --project PATH [--dpp PATH]` checks a real project's Implementation Plan, Engineering Query Log, Build Record and QE Handoff Package (found by file name under `PATH`), and checks every link and heading anchor in the project's Markdown files. It also warns when a consumed DPP document that is not `approved` has no `EQ-`, and when the SDF version or commit is not recorded in the Baseline Setup Record. With `--dpp`, acceptance criteria not covered by any work item are reported as warnings, because a project may scope a release to part of DPP |
 | **Strict mode** | `--strict` treats warnings as errors |
 | **Dependencies** | Python 3.8 or later, standard library only |
 | **Exit code** | 0 when there are no errors; 1 otherwise |

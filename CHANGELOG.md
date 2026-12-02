@@ -6,6 +6,14 @@ Versioning: **major** = changes to the workflow, identifier scheme or DPP interf
 
 ## [0.3.0] - in development
 
+### Changed
+- Engineering Readiness Review: result values now include *Partial*; the decision names the work that may start and the work that waits; the decision may not be wider than the DPP Planning Readiness Review.
+- Engineering Intake Manifest: a consumed DPP document that is not `approved` needs an `EQ-` or a recorded condition.
+- Baseline Setup Record: records the SDF version or commit adopted.
+- `scaffold` marks copied documents as `type: project-document`, keeps `framework_id`, `framework_type`, and records `sdf_version`.
+- `sdf-check --project` now checks all project links and anchors, reads the Intake Manifest, warns about non-approved consumed documents without an `EQ-`, and warns when the SDF version is not recorded.
+- `scaffold` fills the SDF source and version rows in the Baseline Setup Record, and the clean-start set no longer leaves an undefined `EQ-` example.
+
 ### Added
 - `scripts/scaffold` to create a project documentation set by profile, with optional guides and a clean-start mode.
 - `scripts/export-pdf` to combine the framework into one PDF with a cover, table of contents and rendered Mermaid diagrams.
