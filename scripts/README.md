@@ -1,6 +1,16 @@
 # Scripts
 
-Three Python standard library scripts: one creates a project documentation set, one exports a PDF, and one validates documents. All are optional.
+Three Python standard library scripts plus an AI documentation validator: one creates a project documentation set, one exports a PDF, one validates project and framework documents, and one validates the AGENTS.md, prompt and skill structure. All are optional.
+
+## `check-ai-docs`
+
+| | |
+|---|---|
+| **Purpose** | Validate the AI navigation layer: AGENTS.md hierarchy and links, prompt template sections and `SKILL.md` structure |
+| **Run** | `python3 scripts/check-ai-docs` from the repository root |
+| **Checks** | Root AGENTS.md required sections and catalog references; parent AGENTS.md for every directory-level file; relative links in AGENTS.md, prompts and skills; prompt frontmatter and required headings; skill frontmatter, directory-name match and required headings; catalog coverage in `prompts/AGENTS.md` and `skills/AGENTS.md` |
+| **Dependencies** | Python 3.8 or later, standard library only |
+| **Exit code** | 0 when there are no errors; 1 otherwise |
 
 ## `scaffold`
 

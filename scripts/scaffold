@@ -99,7 +99,7 @@ def select_documents(profile, guides, framework_root):
         chosen.append("templates/%s.md" % name)
     for folder in ("checklists", "standards"):
         for name in sorted(os.listdir(os.path.join(framework_root, folder))):
-            if name.endswith(".md"):
+            if name.endswith(".md") and name != "AGENTS.md":
                 chosen.append("%s/%s" % (folder, name))
     for guide in guides:
         if guide not in GUIDES:

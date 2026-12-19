@@ -58,16 +58,25 @@ Details: [workflow specification](docs/02-workflow.md).
 | [Profiles](docs/06-profiles.md) | Solo, team and (experimental) enterprise depth |
 | [Worked example](examples/slotwise/README.md) | One project from DPP through SDF to QE handoff |
 
+## Using AI coding agents
+
+[`AGENTS.md`](AGENTS.md) is the repository entry point for AI agents: architecture boundaries, directory navigation, constraints and progressive context loading. Directory-level `AGENTS.md` files add instructions only for directories with distinct rules.
+
+For structured execution, [`prompts/AGENTS.md`](prompts/AGENTS.md) selects a prompt template for the current activity, and [`skills/AGENTS.md`](skills/AGENTS.md) selects a reusable `SKILL.md` capability. Load the root instructions, then only the relevant directory instructions, prompt, skill and references. `AGENTS.md` is the shared convention across tools; skill files use portable frontmatter and can be loaded by tools that support skill directories or read directly by tools that do not.
+
 ## What is in the repository
 
 ```
+AGENTS.md     AI navigation entry point
 docs/         framework documentation
 standards/    coding, Git, review, configuration, engineering security, documentation
 templates/    eight templates, one per workflow output
 checklists/   intake, merge-ready, build-ready, QE handoff
 guides/       technology-specific guides (optional)
+prompts/      structured prompt templates for engineering activities
+skills/       reusable SKILL.md capabilities
 examples/     SlotWise from DPP through SDF to QE handoff
-scripts/      scaffold, PDF export and sdf-check validation, standard library only
+scripts/      scaffold, PDF export, sdf-check and check-ai-docs, standard library only
 ```
 
 Generate a project set with `scripts/scaffold --profile team --out ../my-project/sdf-docs`. Add `--guides github` for the optional GitHub guide, or `--strip-guidance --strip-examples` for an empty starting set. Run `scripts/export-pdf` for one combined PDF; a generated [SDF PDF](exports/sdf.pdf) is included in this repository.

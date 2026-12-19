@@ -10,6 +10,19 @@ version: 0.1.0
 
 Every document in SDF, with its purpose and status. Items marked *planned* do not exist yet and are not linked.
 
+## AI navigation (`AGENTS.md`)
+
+| File | Purpose |
+|---|---|
+| [Root AGENTS.md](../AGENTS.md) | Repository purpose, responsibilities, structure, workflow, constraints and context loading |
+| [docs/AGENTS.md](AGENTS.md) | Framework documentation rules |
+| [standards/AGENTS.md](../standards/AGENTS.md) | Standard authoring rules |
+| [templates/AGENTS.md](../templates/AGENTS.md) | Template structure and authoring rules |
+| [checklists/AGENTS.md](../checklists/AGENTS.md) | Gate checklist rules |
+| [prompts/AGENTS.md](../prompts/AGENTS.md) | Prompt catalog, selection and format |
+| [skills/AGENTS.md](../skills/AGENTS.md) | Skill catalog, selection and format |
+| [scripts/AGENTS.md](../scripts/AGENTS.md) | Script and validation rules |
+
 ## Framework documentation (`docs/`)
 
 | Document | Purpose | Status |
@@ -56,12 +69,38 @@ Every document in SDF, with its purpose and status. Items marked *planned* do no
 
 [Intake](../checklists/intake.md) · [Merge-ready](../checklists/merge-ready.md) · [Build-ready](../checklists/build-ready.md) · [QE handoff](../checklists/qe-handoff.md)
 
+## Prompts (`prompts/`)
+
+[Prompt catalog](../prompts/AGENTS.md)
+
+| Prompt | Activity | Purpose |
+|---|---|---|
+| [Requirements Analysis and Intake](../prompts/requirements-analysis.md) | Intake | Check DPP inputs, entry criteria and `EQ-` gaps |
+| [Implementation Planning](../prompts/planning.md) | Intake, Plan | Create `WI-` items and acceptance-criteria coverage |
+| [Work Item Implementation](../prompts/implementation.md) | Implement | Implement one work item with verification and change description |
+| [Change Integration](../prompts/integration.md) | Integrate | Integrate approved changes and verify the combined main line |
+| [Code Review](../prompts/code-review.md) | Review | Review a change against DPP items and SDF standards |
+| [Refactoring](../prompts/refactoring.md) | Implement | Improve structure without changing behaviour |
+| [Defect Debugging](../prompts/debugging.md) | Implement | Reproduce, diagnose and fix a defect |
+| [Build and Validation](../prompts/build-validation.md) | Build, Handoff | Produce a reproducible build and QE handoff evidence |
+
+## Skills (`skills/`)
+
+[Skill catalog](../skills/AGENTS.md)
+
+| Skill | Activity | Purpose |
+|---|---|---|
+| [Intake and Readiness](../skills/intake-and-readiness/SKILL.md) | Intake | Pin DPP inputs, verify entry criteria and record readiness |
+| [Implement Work Item](../skills/implement-work-item/SKILL.md) | Implement | Implement, verify and document one work item or defect fix |
+| [Review and Integrate](../skills/review-and-integrate/SKILL.md) | Review, Integrate | Review a change and integrate it safely |
+| [Build and Handoff](../skills/build-and-handoff/SKILL.md) | Build, Handoff | Build a release candidate and assemble QE handoff evidence |
+
 ## Examples, scripts, guides
 
 | Area | Plan |
 |---|---|
 | [`examples/slotwise/`](../examples/slotwise/README.md) | SlotWise from DPP through SDF to QE handoff: eight documents with real DPP identifiers |
-| [`scripts/`](../scripts/README.md) | `sdf-check`: metadata, links, sections, identifiers (documented, standard library only) |
+| [`scripts/`](../scripts/README.md) | `sdf-check`, `check-ai-docs`, scaffold and PDF export (documented, standard library only) |
 | `guides/` | Technology-specific guidance, added only when a real project needs it |
 
 ## Decisions in force
@@ -74,3 +113,4 @@ Adopted when the structure was agreed.
 4. Solo and team users both supported through depth ([profiles](06-profiles.md)), not different workflows.
 5. No technology assumed; Git workflow stated as principles; technology guides only on request.
 6. CI and scripts only validate this repository and its example.
+7. `AGENTS.md` is the primary AI navigation convention; prompts and skills are separate reusable layers loaded through progressive disclosure.

@@ -4,6 +4,15 @@ Versioning: **major** = changes to the workflow, identifier scheme or DPP interf
 
 ## [Unreleased]
 
+### Added
+- Root `AGENTS.md` and directory-level `AGENTS.md` files for AI navigation and progressive context loading.
+- `prompts/` with an AGENTS.md selector and eight structured prompt templates: requirements analysis, planning, implementation, integration, code review, refactoring, debugging, build and validation.
+- `skills/` with an AGENTS.md catalog and four portable `SKILL.md` capabilities: intake and readiness, implement work item, review and integrate, build and handoff.
+- `scripts/check-ai-docs` to validate AGENTS.md hierarchy and links, prompt structure and SKILL.md format; wired into the validation workflow.
+
+### Changed
+- README and document map now include the AI instruction, prompt and skill layers.
+
 ## [0.3.0] - in development
 
 ### Changed

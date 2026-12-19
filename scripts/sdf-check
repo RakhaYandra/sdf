@@ -89,7 +89,7 @@ def check_metadata(r, files):
         t = read(p)
         fm = frontmatter(t)
         if fm is None:
-            if os.path.basename(p) != "README.md":
+            if os.path.basename(p) not in ("README.md", "AGENTS.md"):
                 r.error(rel(p), "missing frontmatter")
             continue
         for k in ("id", "title", "type", "status", "version"):

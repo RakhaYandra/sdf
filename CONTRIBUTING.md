@@ -13,7 +13,7 @@ Thank you for helping improve SDF. Improvements usually come from real use: a st
 
 1. **Issue.** State the problem, the evidence from real use and the proposed change.
 2. **Impact.** List the documents, templates, checklists and example files affected, and whether existing projects break.
-3. **Pull request.** Make all affected edits together, update the [document map](docs/05-document-map.md) and the [changelog](CHANGELOG.md).
+3. **Pull request.** Make all affected edits together, update the [document map](docs/05-document-map.md) and the [changelog](CHANGELOG.md), and run `python3 scripts/sdf-check` and `python3 scripts/check-ai-docs`.
 4. **Review.** One maintainer approval. Breaking changes (workflow, identifiers, DPP interface) need a major version and migration notes.
 
 ## Rules for content
@@ -23,6 +23,7 @@ Thank you for helping improve SDF. Improvements usually come from real use: a st
 - Label guidance as *Core* (established practice) or *Recommended* (suggestion), and mark new material `experimental` until it meets the [promotion criteria](docs/01-principles.md#promoting-a-document-to-stable).
 - Do not state laws, standards or certifications as requirements.
 - Keep it short. Every template and rule must earn its place.
+- Keep AI instructions navigational: `AGENTS.md` files point to canonical documents instead of repeating them, and prompts/skills follow the formats validated by `scripts/check-ai-docs`.
 
 ## Licence
 
